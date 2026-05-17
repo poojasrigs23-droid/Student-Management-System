@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Management</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            min-height: 100vh;
+            font-family: 'Montserrat', 'Inter', 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 25%, #bfdbfe 50%, #dbeafe 75%, #e0f2fe 100%);
+            background-attachment: fixed;
+        }
+        .glassmorphic-sidebar {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(243, 244, 246, 0.8) 50%, rgba(229, 231, 235, 0.7) 100%);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            border-radius: 0;
+            border-right: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        .glassmorphic-card {
+            background: rgba(255,255,255,0.32);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.18);
+            border-radius: 24px;
+            border: 1.5px solid rgba(255,255,255,0.25);
+            backdrop-filter: blur(14px);
+        }
+        .glassmorphic-table th, .glassmorphic-table td {
+            background: rgba(255,255,255,0.22);
+            backdrop-filter: blur(8px);
+        }
+        .sidebar-title {
+            font-family: 'Montserrat', 'Inter', sans-serif;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+    </style>
+</head>
+<body>
+    <div class="flex min-h-screen relative z-10">
+        <!-- Sidebar -->
+        <aside class="w-64 glassmorphic-sidebar flex flex-col p-8">
+            {% if current_user.is_authenticated and current_user.role == 'admin' %}
+            <div class="mb-10">
+                <div class="sidebar-title text-2xl font-extrabold text-blue-900 tracking-tight mb-1 drop-shadow">Student Management</div>
+                <div class="text-xs text-gray-600 font-semibold">Admin Panel</div>
+            </div>
+            <nav class="flex-1">
+                <ul class="space-y-2">
+                    <li><a href="{{ url_for('admin.dashboard') }}" class="block px-4 py-2 rounded-lg hover:bg-blue-100/70 hover:text-blue-800 transition font-semibold text-black {% if request.endpoint == 'admin.dashboard' %}bg-blue-100/90 text-blue-800{% endif %}">Dashboard</a></li>
+                    <li><a href="{{ url_for('admin.teachers') }}" class="block px-4 py-2 rounded-lg hover:bg-blue-100/70 hover:text-blue-800 transition font-semibold text-black {% if 'teachers' in request.endpoint %}bg-blue-100/90 text-blue-800{% endif %}">Teachers</a></li>
+                    <li><a href="{{ url_for('admin.students') }}" class="block px-4 py-2 rounded-lg hover:bg-blue-100/70 hover:text-blue-800 transition font-semibold text-black {% if 'students' in request.endpoint %}bg-blue-100/90 text-blue-800{% endif %}">Students</a></li>
+                    <li><a href="{{ url_for('admin.sections') }}" class="block px-4 py-2 rounded-lg hover:bg-blue-100/70 hover:text-blue-800 transition font-semibold text-black {% if 'sections' in request.endpoint %}bg-blue-100/90 text-blue-800{% endif %}">Sections</a></li>
+                </ul>
+            </nav>
+            {% elif current_user.is_authenticated and current_user.role == 'teacher' %}
+            <div class="mb-10">
+                <div class="sidebar-title text-2xl font-extrabold text-blue-900 tracking-tight mb-1 drop-shadow">Student Management</div>
+                <div class="text-xs text-gray-600 font-semibold">Teacher Panel</div>
+            </div>
+            <nav class="flex-1">
+                <ul class="space-y-2">
+                    <li><a href="{{ url_for('teacher.dashboard') }}" class="block px-4 py-2 rounded-lg hover:bg-blue-100/70 hover:text-blue-800 transition font-semibold text-black {% if request.endpoint == 'teacher.dashboard' %}bg-blue-100/90 text-blue-800{% endif %}">Dashboard</a></li>
+                    <li><a href="{{ url_for('teacher.students') }}" class="block px-4 py-2 rounded-lg hover:bg-blue-100/70 hover:text-blue-800 transition font-semibold text-black {% if request.endpoint == 'teacher.students' %}bg-blue-100/90 text-blue-800{% endif %}">My Students</a></li>
+                    <li><a href="{{ url_for('teacher.edit_section') }}" class="block px-4 py-2 rounded-lg hover:bg-blue-100/70 hover:text-blue-800 transition font-semibold text-black {% if request.endpoint == 'teacher.edit_section' %}bg-blue-100/90 text-blue-800{% endif %}">Edit My Section</a></li>
+                    <li><a href="{{ url_for('teacher.marks_root') }}" class="block px-4 py-2 rounded-lg hover:bg-blue-100/70 hover:text-blue-800 transition font-semibold text-black {% if request.endpoint == 'teacher.view_marks' %}bg-blue-100/90 text-blue-800{% endif %}">Marks</a></li>
+                </ul>
+            </nav>
+            {% endif %}
+            <div class="mt-10">
+                <a href="{{ url_for('auth.logout') }}" class="block w-full text-center px-4 py-2 rounded-lg bg-blue-600 text-white font-bold hover:bg-blue-700 transition shadow">Logout</a>
+            </div>
+        </aside>
+        <!-- Main Content -->
+        <main class="flex-1 p-8" style="background: rgba(255, 255, 255, 0.3); backdrop-filter: blur(10px);">
+            <div class="max-w-6xl mx-auto">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+</body>
+</html>

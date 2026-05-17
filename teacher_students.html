@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-6">My Students</h1>
+
+{% with messages = get_flashed_messages() %}
+    {% if messages %}
+        <div class="mb-6">
+            {% for message in messages %}
+                <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
+                    <span class="block sm:inline">{{ message }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+<div class="mb-4">
+  <a href="{{ url_for('teacher.add_student') }}" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition">Add New Student</a>
+</div>
+<table class="min-w-full bg-white shadow rounded-lg overflow-hidden">
+  <thead class="text-white" style="background: linear-gradient(90deg, #2563eb 0%, #60a5fa 100%);">
+    <tr>
+      <th class="px-4 py-2">Roll No</th>
+      <th class="px-4 py-2">Name</th>
+      <th class="px-4 py-2">Father Name</th>
+      <th class="px-4 py-2">Mother Name</th>
+      <th class="px-4 py-2">DOB</th>
+      <th class="px-4 py-2">Email</th>
+      <th class="px-4 py-2">Phone</th>
+      <th class="px-4 py-2">Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for s in students %}
+    <tr class="border-b hover:bg-gray-100">
+      <td class="px-4 py-2">{{ s.roll_no }}</td>
+      <td class="px-4 py-2">{{ s.name }}</td>
+      <td class="px-4 py-2">{{ s.father_name }}</td>
+      <td class="px-4 py-2">{{ s.mother_name }}</td>
+      <td class="px-4 py-2">{{ s.dob }}</td>
+      <td class="px-4 py-2">{{ s.email }}</td>
+      <td class="px-4 py-2">{{ s.phone }}</td>
+      <td class="px-4 py-2 flex gap-2">
+        <a href="{{ url_for('teacher.edit_student', student_id=s._id) }}" class="bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600">Edit</a>
+        <form method="POST" action="{{ url_for('teacher.delete_student', student_id=s._id) }}" style="display:inline;">
+          <button type="submit" class="bg-red-600 text-white px-2 py-1 rounded hover:bg-red-700" onclick="return confirm('Delete this student?');">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

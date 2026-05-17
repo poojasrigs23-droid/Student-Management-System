@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-6 text-blue-700">Marks Overview - Section {{ section.section }}</h1>
+
+{% with messages = get_flashed_messages() %}
+    {% if messages %}
+        <div class="mb-6">
+            {% for message in messages %}
+                <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
+                    <span class="block sm:inline">{{ message }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+<div class="mb-6 bg-white p-4 rounded-lg shadow">
+    <label for="searchInput" class="block text-gray-700 font-semibold mb-2">Search Student:</label>
+    <input type="text" id="searchInput" 
+           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-400 outline-none" 
+           placeholder="Search by Roll No or Name..."
+           onkeyup="filterStudents()">
+</div>
+
+<div class="overflow-x-auto shadow-md rounded-lg">
+<table class="min-w-full bg-white border border-gray-200">
+    <thead class="bg-blue-600 text-white">
+        <tr>
+            <th class="px-4 py-2 text-left">Roll No</th>
+            <th class="px-4 py-2 text-left">Name</th>
+            {% for subject in section.subject_teachers %}
+                <th class="px-2 py-2 text-center" colspan="3">{{ subject }}</th>
+            {% endfor %}
+        </tr>
+        <tr class="bg-blue-500">
+            <th></th><th></th>
+            {% for subject in section.subject_teachers %}
+                <th class="px-1 text-center">Cat1</th>
+                <th class="px-1 text-center">Cat2</th>
+                <th class="px-1 text-center">Cat3</th>
+            {% endfor %}
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for student in students %}
+        <tr class="border-b hover:bg-gray-50 transition" data-student-id="{{ student._id }}">
+            <td class="px-4 py-2">{{ student.roll_no }}</td>
+            <td class="px-4 py-2">{{ student.name }}</td>
+            {% for subject in section.subject_teachers %}
+                <td class="px-1 text-center">
+                    <input type="number" min="0" max="100" class="cat-input w-16 text-center border rounded px-1 py-0.5 focus:ring-2 focus:ring-blue-400"
+                           value="{{ student.marks[subject].Cat1 }}"
+                           data-subject="{{ subject }}" data-cat="Cat1"
+                           {% if current_user.role != 'teacher' %}readonly{% endif %}>
+                </td>
+                <td class="px-1 text-center">
+                    <input type="number" min="0" max="100" class="cat-input w-16 text-center border rounded px-1 py-0.5 focus:ring-2 focus:ring-blue-400"
+                           value="{{ student.marks[subject].Cat2 }}"
+                           data-subject="{{ subject }}" data-cat="Cat2"
+                           {% if current_user.role != 'teacher' %}readonly{% endif %}>
+                </td>
+                <td class="px-1 text-center">
+                    <input type="number" min="0" max="100" class="cat-input w-16 text-center border rounded px-1 py-0.5 focus:ring-2 focus:ring-blue-400"
+                           value="{{ student.marks[subject].Cat3 }}"
+                           data-subject="{{ subject }}" data-cat="Cat3"
+                           {% if current_user.role != 'teacher' %}readonly{% endif %}>
+                </td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+{% if current_user.role == 'teacher' %}
+<div class="mt-6 flex justify-end">
+    <button id="save-marks" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg shadow-lg font-semibold transition">
+         Save All Marks
+    </button>
+</div>
+{% endif %}
+
+<script>
+// Global filter function (must be outside DOMContentLoaded)
+function filterStudents() {
+    const searchInput = document.getElementById('searchInput').value.toLowerCase();
+    const tableRows = document.querySelectorAll('tbody tr');
+    
+    tableRows.forEach(row => {
+        const rollNo = row.cells[0].textContent.toLowerCase();
+        const name = row.cells[1].textContent.toLowerCase();
+        
+        if (rollNo.includes(searchInput) || name.includes(searchInput)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    console.log("Marks page loaded successfully.");
+
+    document.querySelectorAll(".cat-input").forEach(input => {
+        input.addEventListener("input", () => {
+            console.log(`Updated: Student ID ${input.closest('tr').dataset.studentId}, ${input.dataset.subject} - ${input.dataset.cat}: ${input.value}`);
+        });
+    });
+
+    const saveButton = document.getElementById("save-marks");
+    if (saveButton) {
+        saveButton.addEventListener("click", async () => {
+            console.log("Save operation started...");
+
+            const marksData = [];
+            document.querySelectorAll("tbody tr").forEach(row => {
+                const studentId = row.dataset.studentId;
+                const marks = {};
+                row.querySelectorAll(".cat-input").forEach(input => {
+                    const subject = input.dataset.subject;
+                    const cat = input.dataset.cat;
+                    if (!marks[subject]) marks[subject] = {};
+                    marks[subject][cat] = parseInt(input.value) || 0;
+                });
+                marksData.push({ student_id: studentId, marks: marks });
+            });
+
+            console.log("Collected Marks Data:", marksData);
+
+            try {
+                const res = await fetch("{{ url_for('teacher.save_marks') }}", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ marks: marksData })
+                });
+
+                console.log("Raw fetch response:", res);
+
+                const data = await res.json();
+                console.log("Server response:", data);
+                alert(data.message || "Marks saved successfully!");
+            } catch (err) {
+                console.error("Error saving marks:", err);
+                alert("Error saving marks. Check console for details.");
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

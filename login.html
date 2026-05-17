@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login | Student Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Montserrat', 'Inter', 'Segoe UI', Arial, sans-serif;
+            background: url('https://cdn.pixabay.com/photo/2023/10/21/03/57/classroom-8330653_640.jpg') no-repeat center center fixed;
+            background-size: cover;
+        }
+        .glassmorphic-login {
+            background: rgba(255,255,255,0.38);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.18);
+            border-radius: 32px;
+            border: 1.5px solid rgba(255,255,255,0.25);
+            backdrop-filter: blur(20px);
+        }
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(135deg, rgba(59,130,246,0.22) 0%, rgba(139,92,246,0.16) 100%);
+            z-index: 0;
+        }
+        .login-flex {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 0;
+        }
+    </style>
+</head>
+</body>
+    <div class="overlay"></div>
+    <div class="login-flex relative z-10">
+        <div class="glassmorphic-login w-full max-w-md p-10 shadow-2xl">
+            <h1 class="text-4xl font-extrabold text-center text-indigo-800 mb-2 tracking-tight" style="font-family: 'Montserrat', 'Inter', sans-serif;">Student Management System</h1>
+            <p class="text-center text-gray-800 mb-8 text-lg font-medium">A modern platform for managing students, teachers, and sections efficiently.</p>
+            <h2 class="text-2xl font-bold text-center text-indigo-700 mb-4" style="font-family: 'Montserrat', 'Inter', sans-serif;">Sign In</h2>
+            <form method="POST" action="{{ url_for('auth.login') }}" class="space-y-6">
+                <div>
+                    <label class="block text-indigo-800 font-semibold mb-1">Email</label>
+              <input type="email" name="email" required
+                  class="w-full border border-indigo-200 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none bg-white/80 text-gray-900 placeholder-gray-400"
+                  placeholder="Enter your email">
+                </div>
+                <div>
+                    <label class="block text-indigo-800 font-semibold mb-1">Password</label>
+              <input type="password" name="password" required
+                  class="w-full border border-indigo-200 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none bg-white/80 text-gray-900 placeholder-gray-400"
+                  placeholder="Enter your password">
+                </div>
+                <button type="submit"
+                        class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-bold py-2 rounded-lg transition text-lg shadow-lg tracking-wide">
+                    Login
+                </button>
+            </form>
+            {% if error %}
+            <div class="mt-4 text-center text-red-600 font-semibold">
+                {{ error }}
+            </div>
+            {% endif %}
+            <p class="text-center text-gray-600 mt-8 text-sm">
+                Please use your assigned credentials to access the system.
+            </p>
+        </div>
+    </div>
+</body>
+</html>
